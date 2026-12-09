@@ -1,0 +1,107 @@
+1. POST: create a post
+
+POST http://localhost:4000/posts
+
+Body:
+
+{ "title": "DevOps Lab Exam", "body": "Testing POST via Docker", "userId": 1}
+
+Tests:
+
+pm.test("Status 201", () => pm.response.to.have.status(201));pm.test("Check Title", () => pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+2. GET: all posts
+
+GET http://localhost:4000/posts
+
+Tests:
+
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+3. GET: one post by id
+
+GET http://localhost:4000/posts/2
+
+Tests:
+
+pm.test("Status 200", () => pm.response.to.have.status(200));pm.test("Check Title", () => pm.expect(pm.response.json().title).to.eql("DevOps Lab Exam"));
+
+4. PUT: update the post
+
+PUT http://localhost:4000/posts/2
+
+Body:
+
+{ "title": "Updated Local Post", "body": "Updated via PUT", "userId": 1}
+
+Tests:
+
+pm.test("Status 200", () => pm.response.to.have.status(200));pm.test("Check Update", () => pm.expect(pm.response.json().title).to.eql("Updated Local Post"));
+
+5. DELETE: remove the post
+
+DELETE http://localhost:4000/posts/2
+
+Tests:
+
+pm.test("Status 200", () => pm.response.to.have.status(200));
+
+6. GET after delete: negative test
+
+GET http://localhost:4000/posts/2
+
+Tests:
+Microsoft Windows [Version 10.0.26200.10248]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\Admin>docker pull anilkumarbh/abh-json:1.0
+1.0: Pulling from anilkumarbh/abh-json
+4573316a5d18: Pull complete
+8082ec7f613b: Pull complete
+916b0eb93fde: Pull complete
+cdf991752116: Pull complete
+7f63dcc4cd1d: Pull complete
+b07246eedb32: Pull complete
+06016b923f91: Pull complete
+Digest: sha256:db06e45551695032152340ac45caf7b57bbf14440b6a741498fe7c23405da68c
+Status: Downloaded newer image for anilkumarbh/abh-json:1.0
+docker.io/anilkumarbh/abh-json:1.0
+
+C:\Users\Admin>docker images
+                                                                                                    i Info →   U  In Use
+IMAGE                                                                   ID             DISK USAGE   CONTENT SIZE   EXTRA
+anilkumarbh/abh-json:1.0                                                db06e4555169        257MB         63.3MB
+curlimages/curl:latest@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+                                                                        7e4453d5b752       10.9MB         10.9MB
+docker/desktop-cloud-provider-kind:v0.9.1                               9f562af4bc05        324MB           89MB    U
+docker/desktop-containerd-registry-mirror:v0.0.5                        8cc4ac9320da       62.4MB         19.8MB    U
+envoyproxy/envoy:v1.36.7                                                29d778ba078e        253MB         63.9MB    U
+kindest/node:v1.36.1                                                    3489c7674813       1.31GB          383MB    U
+nginxdemos/hello:plain-text@sha256:751bf8933179b086091927eefd952f46b19ba37fa22d47e88da1c0c9921cbc8e
+                                                                        751bf8933179       22.5MB         22.5MB
+
+C:\Users\Admin>docker rm -f devops -api
+unknown shorthand flag: 'a' in -api
+
+Usage:  docker rm [OPTIONS] CONTAINER [CONTAINER...]
+
+Run 'docker rm --help' for more information
+
+C:\Users\Admin>docker rm -f devops-api
+
+C:\Users\Admin>docker run -d --name devops-api
+docker: 'docker run' requires at least 1 argument
+
+Usage:  docker run [OPTIONS] IMAGE [COMMAND] [ARG...]
+
+See 'docker run --help' for more information
+
+What's next:
+    Debug this container error with Gordon → docker ai "help me fix this container error"
+
+C:\Users\Admin>docker run -d --name devops-api -p 4000:3000 anilkumarbh/abh-json:1.0
+784d27c7a529fd438acbed7d6623785f4045a0fc99d6560845618652f1a5fa1b
+
+C:\Users\Admin>
+
+pm.test("Status 404", () => pm.response.to.have.status(404));
