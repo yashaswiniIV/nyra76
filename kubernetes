@@ -1,0 +1,378 @@
+Microsoft Windows [Version 10.0.26200.10248]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\Admin\Desktop\kube>docker --version
+Docker version 29.10.1, build c48360f
+
+C:\Users\Admin\Desktop\kube>kubectl version
+Client Version: v1.36.1
+Kustomize Version: v5.8.1
+Server Version: v1.36.1
+
+C:\Users\Admin\Desktop\kube>kubectl get nodes
+NAME                    STATUS   ROLES           AGE     VERSION
+desktop-control-plane   Ready    control-plane   9m54s   v1.36.1
+
+C:\Users\Admin\Desktop\kube>kubectl get pods
+No resources found in default namespace.
+
+C:\Users\Admin\Desktop\kube>kubectl -f deployment.yml
+error: unknown shorthand flag: 'f' in -f
+See 'kubectl --help' for usage.
+
+C:\Users\Admin\Desktop\kube>kubectl apply -f deployment.yml
+error: no objects passed to apply
+
+C:\Users\Admin\Desktop\kube>kubectl apply -f deployment.yaml
+error: no objects passed to apply
+
+C:\Users\Admin\Desktop\kube>kubectl apply -f deployment.yaml
+error: no objects passed to apply
+
+C:\Users\Admin\Desktop\kube>kubectl apply -f deployment.yaml
+deployment.apps/web-app-deployment created
+
+C:\Users\Admin\Desktop\kube>kubectl apply -f service.yaml
+service/web-app-service created
+
+C:\Users\Admin\Desktop\kube>kubectl get pods
+NAME                                  READY   STATUS    RESTARTS   AGE
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Running   0          28s
+web-app-deployment-5b4b64d4bb-pddw6   1/1     Running   0          28s
+
+C:\Users\Admin\Desktop\kube>kubectl get deployments
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+web-app-deployment   2/2     2            2           48s
+
+C:\Users\Admin\Desktop\kube>kubectl get services
+NAME              TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+kubernetes        ClusterIP      10.96.0.1       <none>        443/TCP        14m
+web-app-service   LoadBalancer   10.96.208.217   172.18.0.5    80:30715/TCP   45s
+
+C:\Users\Admin\Desktop\kube>kubectl get pods -o wide
+NAME                                  READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Running   0          72s   10.244.0.6   desktop-control-plane   <none>           <none>
+web-app-deployment-5b4b64d4bb-pddw6   1/1     Running   0          72s   10.244.0.5   desktop-control-plane   <none>           <none>
+
+C:\Users\Admin\Desktop\kube>kubectl describe service web-app-service
+Name:                     web-app-service
+Namespace:                default
+Labels:                   <none>
+Annotations:              <none>
+Selector:                 app=web-app
+Type:                     LoadBalancer
+IP Family Policy:         SingleStack
+IP Families:              IPv4
+IP:                       10.96.208.217
+IPs:                      10.96.208.217
+LoadBalancer Ingress:     172.18.0.5 (Proxy)
+Port:                     <unset>  80/TCP
+TargetPort:               80/TCP
+NodePort:                 <unset>  30715/TCP
+Endpoints:                10.244.0.6:80,10.244.0.5:80
+Session Affinity:         None
+External Traffic Policy:  Cluster
+Internal Traffic Policy:  Cluster
+Events:
+  Type    Reason                Age   From                Message
+  ----    ------                ----  ----                -------
+  Normal  EnsuringLoadBalancer  89s   service-controller  Ensuring load balancer
+  Normal  EnsuredLoadBalancer   88s   service-controller  Ensured load balancer
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client --image=curlimage/curl --restart=Never -it --rm -- sh
+pod "test-client" deleted from default namespace
+error: timed out waiting for the condition
+
+C:\Users\Admin\Desktop\kube>
+C:\Users\Admin\Desktop\kube>kubectl get endpointslices -l "kubernetes.io/service-name-web-app-service"
+No resources found in default namespace.
+
+C:\Users\Admin\Desktop\kube>kubectl get endpointslices -l "kubernetes.io/service-name=web-app-service"
+NAME                    ADDRESSTYPE   PORTS   ENDPOINTS               AGE
+web-app-service-qkmxl   IPv4          80      10.244.0.6,10.244.0.5   7m5s
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client4 --image=curlimage/curl --restart=Never -it --rm -- sh
+pod "test-client4" deleted from default namespace
+error: timed out waiting for the condition
+
+C:\Users\Admin\Desktop\kube>kubectl get nodes
+NAME                    STATUS   ROLES           AGE   VERSION
+desktop-control-plane   Ready    control-plane   25m   v1.36.1
+
+C:\Users\Admin\Desktop\kube>kubectl delete pod test-client4 --ignore-not-found
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client --image=curlimage/curl --restart=Never --command -- sleep 3600
+pod/test-client created
+
+C:\Users\Admin\Desktop\kube>kubectl delete pod test-client --ignore-not-foundd
+error: unknown flag: --ignore-not-foundd
+See 'kubectl delete --help' for usage.
+
+C:\Users\Admin\Desktop\kube>kubectl delete pod test-client
+pod "test-client" deleted from default namespace
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client4 --image=curlimage/curl --restart=Never -it --rm -- sh
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client-4 --image=curlimage/curl --restart=Never -it --rm -- sh
+pod "test-client-4" deleted from default namespace
+error: timed out waiting for the condition
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client-4 --image=curlimages/curl --restart=Never -it --rm -- sh
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+~ $ for i in $(seq 1 20); do
+> echo "Request $i:"
+> curl -s http://web-app-service
+> echo
+> done
+Request 1:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: cc328e0048328ee5e8617a51ec347a3c
+
+Request 2:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: c0e080e7231a18a208fc6918e9c84f06
+
+Request 3:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 08619dbfa13fd7d01ac7727917a0a490
+
+Request 4:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: db40bdef10b3396e8363b9e40f0bcd02
+
+Request 5:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: cd43a98a41adc9723b0f4f9353efd6a0
+
+Request 6:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 3437e2a487a0b309f08def1c12ec7cc9
+
+Request 7:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: b312cfcab95ff296b0b080e706a99b3c
+
+Request 8:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 03057efd1760378371d659648b0be166
+
+Request 9:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 600daceba017b8439dfd67a11a8b5de8
+
+Request 10:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 0edacdc53fe4fbf40160ae0d4924060f
+
+Request 11:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 9518faac59538efab0a39e339d213ac7
+
+Request 12:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: da26c179cc229fd810b954d8c7fb05e6
+
+Request 13:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 75370dc6f2c1a1d81f06a251f9087eee
+
+Request 14:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: e07062150e7e16a5cd25cf07bcf5bd1d
+
+Request 15:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 0b684a4214f6b14a64f761dc03cb2989
+
+Request 16:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 8c7060a4e6c5ac15d32d3b131b45c2f3
+
+Request 17:
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: a022abfab30771562f3aeecb29d128d9
+
+Request 18:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 5191b56259caf2899459567241674ff0
+
+Request 19:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 29fe94cbb50335f3e65db83f9732c70f
+
+Request 20:
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:14:49 +0000
+URI: /
+Request ID: 0923e1c21e84530fd174cebc809ca604
+
+~ $ exit
+Session ended, resume using 'kubectl attach test-client-4 -c test-client-4 -n default -i -t' command
+pod "test-client-4" deleted from default namespace
+
+C:\Users\Admin\Desktop\kube>kubectl run test-client-4 --image=curlimages/curl --restart=Never -it --rm -- sh
+All commands and output from this session will be recorded in container logs, including credentials and sensitive information passed through the command prompt.
+If you don't see a command prompt, try pressing enter.
+~ $ while true; do
+> curl -s http://web-app-service
+> echo
+> sleep 1
+> done
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:17:44 +0000
+URI: /
+Request ID: f4d8c8e49e064d948b8d91e22d60e15a
+
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:17:45 +0000
+URI: /
+Request ID: 775219a3e54b396496067576d3e841e2
+
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:17:46 +0000
+URI: /
+Request ID: 6023ce296832f1a3d6dcf1374ce11bb2
+
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:17:47 +0000
+URI: /
+Request ID: d376a51a685153ef9a1e144c7d6b8f27
+
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:17:48 +0000
+URI: /
+Request ID: f36b2eee856010b541f08f47272e51e6
+
+Server address: 10.244.0.5:80
+Server name: web-app-deployment-5b4b64d4bb-pddw6
+Date: 09/Dec/2026:15:17:49 +0000
+URI: /
+Request ID: 39f1a640d0995b56d124dced8c7a6925
+
+Server address: 10.244.0.6:80
+Server name: web-app-deployment-5b4b64d4bb-nqvd4
+Date: 09/Dec/2026:15:17:50 +0000
+URI: /
+Request ID: 2b626b2f7ee4719d86efc8b0cf00efb5
+Microsoft Windows [Version 10.0.26200.10248]
+(c) Microsoft Corporation. All rights reserved.
+
+C:\Users\Admin\Desktop\kube>kubectl get pods
+NAME                                  READY   STATUS             RESTARTS   AGE
+test-client-4                         1/1     Running            0          92s
+test-client4                          0/1     ImagePullBackOff   0          7m10s
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Running            0          20m
+web-app-deployment-5b4b64d4bb-pddw6   1/1     Running            0          20m
+
+C:\Users\Admin\Desktop\kube>kubectl delete pod test-client4
+pod "test-client4" deleted from default namespace
+
+C:\Users\Admin\Desktop\kube>kubectl get pods
+NAME                                  READY   STATUS    RESTARTS   AGE
+test-client-4                         1/1     Running   0          6m41s
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Running   0          25m
+web-app-deployment-5b4b64d4bb-pddw6   1/1     Running   0          25m
+
+C:\Users\Admin\Desktop\kube>kubectl get pods -w
+NAME                                  READY   STATUS    RESTARTS   AGE
+test-client-4                         1/1     Running   0          10m
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Running   0          28m
+web-app-deployment-5b4b64d4bb-pddw6   1/1     Running   0          28m
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Terminating   0          29m
+web-app-deployment-5b4b64d4bb-nqvd4   1/1     Terminating   0          29m
+web-app-deployment-5b4b64d4bb-7drwh   0/1     Pending       0          0s
+web-app-deployment-5b4b64d4bb-7drwh   0/1     Pending       0          0s
+web-app-deployment-5b4b64d4bb-7drwh   0/1     ContainerCreating   0          0s
+web-app-deployment-5b4b64d4bb-nqvd4   0/1     Completed           0          29m
+web-app-deployment-5b4b64d4bb-nqvd4   0/1     Completed           0          29m
+web-app-deployment-5b4b64d4bb-nqvd4   0/1     Completed           0          29m
+web-app-deployment-5b4b64d4bb-nqvd4   0/1     Completed           0          29m
+web-app-deployment-5b4b64d4bb-7drwh   0/1     ContainerCreating   0          1s
+web-app-deployment-5b4b64d4bb-7drwh   1/1     Running             0          1s
+web-app-deployment-5b4b64d4bb-7drwh   1/1     Running             0          82s
+test-client-4                         1/1     Running             0          12m
+test-client-4                         1/1     Running             0          13m
+C:\Users\Admin\Desktop\kube>kubectl delete pod web-app-deployment-5b4b64d4bb-nqvd4
+pod "web-app-deployment-5b4b64d4bb-nqvd4" deleted from default namespace
+
+C:\Users\Admin\Desktop\kube>kubectl get pods
+NAME                                  READY   STATUS    RESTARTS   AGE
+test-client-4                         1/1     Running   0          11m
+web-app-deployment-5b4b64d4bb-7drwh   1/1     Running   0          48s
+web-app-deployment-5b4b64d4bb-pddw6   1/1     Running   0          30m
+
+C:\Users\Admin\Desktop\kube>kubectl get deployments
+NAME                 READY   UP-TO-DATE   AVAILABLE   AGE
+web-app-deployment   2/2     2            2           30m
+
+C:\Users\Admin\Desktop\kube>kubectl get endpointslices -l "kubernetes.io/service-name=web-app-service"
+NAME                    ADDRESSTYPE   PORTS   ENDPOINTS                AGE
+web-app-service-qkmxl   IPv4          80      10.244.0.5,10.244.0.14   32m
+
+C:\Users\Admin\Desktop\kube>
+
+Server address: 10
